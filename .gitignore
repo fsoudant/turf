@@ -1,0 +1,17 @@
+.DS_Store
+.classpath
+/.dbeaver
+.project
+/.settings
+/bin
+/build
+*.csv
+/CVS
+/src/com/CVS
+/src/com/fsoudant/CVS
+/src/com/fsoudant/turf/CVS
+/src/com/fsoudant/turf/html/CVS
+/src/com/fsoudant/turf/neural/CVS
+/src/com/fsoudant/turf/rating/CVS
+/src/CVS
+*.class
