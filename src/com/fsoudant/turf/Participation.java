@@ -16,6 +16,13 @@ import com.ipl.tools.Tools;
 /**
  * @author fsoudant Créé le 23 déc. 2021
  */
+/**
+ * @author francoissoudant
+ * Créé le 17 déc. 2026
+ */
+/**
+ * @author francoissoudant Créé le 17 déc. 2026
+ */
 public class Participation extends ObjetPersistant {
 	public static final boolean penteCheval = true;
 	public static final boolean penteEntr = true;
@@ -148,7 +155,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Insert the method's description here.
+	 * Age du cheval
 	 *
 	 * @Creation date: 4 avr. 2022 10:22:26
 	 * @uml.property name="x"
@@ -216,7 +223,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of corde.
+	 * Position par rapport à la corde
 	 *
 	 * @Creation date: 25 d�c. 2021 23:34:05
 	 * @uml.property name="corde"
@@ -227,6 +234,14 @@ public class Participation extends ObjetPersistant {
 		return corde;
 	}
 
+	/**
+	 * Cote du cheval
+	 *
+	 * @Creation date: 17 déc. 2026 12:14:33
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 */
 	public Float getCote() {
 		return cote;
 	}
@@ -247,12 +262,32 @@ public class Participation extends ObjetPersistant {
 		return course;
 	}
 
+	/**
+	 * Nbre de courses les 12 derniers mois
+	 *
+	 * @Creation date: 17 déc. 2026 12:14:59
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getCourses_12() throws ApplicationException, IOException {
 		if (courses_12 == null)
 			initStatsCheval(getCheval());
 		return courses_12;
 	}
 
+	/**
+	 * Nbre total de courses
+	 *
+	 * @Creation date: 17 déc. 2026 12:15:28
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getCoursesTotal() throws ApplicationException, IOException {
 		if (coursesTotal == null)
 			initStatsCheval(getCheval());
@@ -260,7 +295,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of distance.
+	 * Handicap de distance
 	 *
 	 * @Creation date: 25 d�c. 2021 23:34:05
 	 * @uml.property name="distance"
@@ -272,7 +307,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of chevalElo.
+	 * Elo Cheval après l'arrivée
 	 *
 	 * @Creation date: 3 avr. 2022 16:03:55
 	 * @uml.property name="chevalElo"
@@ -291,7 +326,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of entraineurElo.
+	 * Elo Entraineur après l'arrivée
 	 *
 	 * @Creation date: 3 avr. 2022 16:03:55
 	 * @uml.property name="entraineurElo"
@@ -310,7 +345,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of jockeyElo.
+	 * Elo Jockey après l'arrivée
 	 *
 	 * @Creation date: 3 avr. 2022 16:03:55
 	 * @uml.property name="jockeyElo"
@@ -329,7 +364,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Insert the method's description here.
+	 * Elo Cheval avant l'arrivée de la course
 	 *
 	 * @Creation date: 4 avr. 2022 10:22:41
 	 * @uml.property name="x"
@@ -345,7 +380,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Insert the method's description here.
+	 * Elo Entraineur avant l'arrivée de la course
 	 *
 	 * @Creation date: 4 avr. 2022 10:22:46
 	 * @uml.property name="x"
@@ -364,7 +399,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Insert the method's description here.
+	 * Elo Jockey avant l'arrivée de la course
 	 *
 	 * @Creation date: 4 avr. 2022 10:22:49
 	 * @uml.property name="x"
@@ -398,18 +433,48 @@ public class Participation extends ObjetPersistant {
 		return entraineur;
 	}
 
+	/**
+	 * Place moyenne sur les 3 dernières courses
+	 *
+	 * @Creation date: 17 déc. 2026 11:50:32
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Float getForm_3() throws ApplicationException, IOException {
 		if (form_3 == null)
 			initStatsCheval(getCheval());
 		return form_3;
 	}
 
+	/**
+	 * Place moyenne sur les 3 dernières courses
+	 *
+	 * @Creation date: 17 déc. 2026 11:50:49
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Float getForm_5() throws ApplicationException, IOException {
 		if (form_5 == null)
 			initStatsCheval(getCheval());
 		return form_5;
 	}
 
+	/**
+	 * total de gains du cheval y compris ceux de cette course
+	 *
+	 * @Creation date: 17 déc. 2026 12:02:26
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws IOException
+	 * @throws ApplicationException
+	 */
 	public Integer getGainCheval() throws IOException, ApplicationException {
 		if (gainCheval == null) {
 			lock();
@@ -420,6 +485,16 @@ public class Participation extends ObjetPersistant {
 		return gainCheval;
 	}
 
+	/**
+	 * total de gains de l'entraineur y compris ceux de cette course
+	 *
+	 * @Creation date: 17 déc. 2026 12:04:10
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getGainEntraineur() throws ApplicationException, IOException {
 		if (gainEntraineur == null) {
 			lock();
@@ -430,6 +505,16 @@ public class Participation extends ObjetPersistant {
 		return gainEntraineur;
 	}
 
+	/**
+	 * total de gains du jockey y compris ceux de cette course
+	 *
+	 * @Creation date: 17 déc. 2026 12:04:32
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getGainJockey() throws ApplicationException, IOException {
 		if (gainJockey == null) {
 			lock();
@@ -440,12 +525,32 @@ public class Participation extends ObjetPersistant {
 		return gainJockey;
 	}
 
+	/**
+	 * total de gains du cheval avant cette course
+	 *
+	 * @Creation date: 17 déc. 2026 12:04:48
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getGainPrecedentCheval() throws ApplicationException, IOException {
 		if (gainPrecedentCheval == null)
 			initStatsCheval(getCheval());
 		return gainPrecedentCheval;
 	}
 
+	/**
+	 * total de gains de l'entraineur avant cette course
+	 *
+	 * @Creation date: 17 déc. 2026 12:05:26
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getGainPrecedentEntraineur() throws ApplicationException, IOException {
 		if (gainPrecedentEntraineur == null) {
 			final Integer[] i = getEloGainPrecedent(getEntraineur());
@@ -455,6 +560,16 @@ public class Participation extends ObjetPersistant {
 		return gainPrecedentEntraineur;
 	}
 
+	/**
+	 * total de gains du jockey avant cette course
+	 *
+	 * @Creation date: 17 déc. 2026 12:05:51
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getGainPrecedentJockey() throws ApplicationException, IOException {
 		if (gainPrecedentJockey == null) {
 			final Integer[] i = getEloGainPrecedent(getJockey());
@@ -549,6 +664,14 @@ public class Participation extends ObjetPersistant {
 		return jockey;
 	}
 
+	/**
+	 * nbre de jours depuis la dernière course
+	 *
+	 * @Creation date: 17 déc. 2026 12:06:13
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 */
 	public Integer getJoursDepuisDerniere() {
 		return joursDepuisDerniere;
 	}
@@ -570,7 +693,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of numero.
+	 * numero du cheval.
 	 *
 	 * @Creation date: 18 janv. 2022 09:50:16
 	 * @uml.property name="numero"
@@ -582,7 +705,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Insert the method's description here.
+	 * nbre de participation du participant (Cheval, Entraineur ou Jokey)
 	 *
 	 * @Creation date: 4 avr. 2022 10:22:57
 	 * @uml.property name="x"
@@ -885,7 +1008,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of place.
+	 * Place à l'arrivée
 	 *
 	 * @Creation date: 23 d�c. 2021 19:55:00
 	 * @uml.property name="place"
@@ -1080,7 +1203,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of poids.
+	 * Handicap de poids
 	 *
 	 * @Creation date: 25 d�c. 2021 23:34:05
 	 * @uml.property name="poids"
@@ -1186,12 +1309,32 @@ public class Participation extends ObjetPersistant {
 		return redKm;
 	}
 
+	/**
+	 * Taux de disqualification
+	 *
+	 * @Creation date: 17 déc. 2026 12:11:38
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Float getTauxDisqua() throws ApplicationException, IOException {
 		if (tauxDisqua == null)
 			initStatsCheval(getCheval());
 		return tauxDisqua;
 	}
 
+	/**
+	 * Taux de Non Classé
+	 *
+	 * @Creation date: 17 déc. 2026 12:12:05
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Float getTauxNC() throws ApplicationException, IOException {
 		if (tauxNC == null)
 			initStatsCheval(getCheval());
@@ -1211,7 +1354,7 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Getter of typeFer.
+	 * Type de fer
 	 *
 	 * @Creation date: 23 d�c. 2021 19:55:00
 	 * @uml.property name="typeFer"
@@ -1260,6 +1403,16 @@ public class Participation extends ObjetPersistant {
 		return version;
 	}
 
+	/**
+	 * Nbre de victoire lors des 10 dernières courses
+	 *
+	 * @Creation date: 17 déc. 2026 12:12:51
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
 	public Integer getVictoire_10() throws ApplicationException, IOException {
 		if (victoire_10 == null)
 			initStatsCheval(getCheval());
@@ -1716,16 +1869,21 @@ public class Participation extends ObjetPersistant {
 			int i = 0;
 			for (; i < m; i++) {
 				if (ks.get(i).get(3) == null)
+					// disqualifié -->place =nbre participants +2
 					som += getCourse().getNbParticipants().intValue() + 2;
 				else {
-					som += ((Integer) ks.get(i).get(3)).intValue();
+					som += ((Integer) ks.get(i).get(3)).intValue(); // place
 					if (som >= 100)
+						// si 100 --> non classé --> place = nbre participants
+						// +1
 						som += getCourse().getNbParticipants().intValue() - 99;
 				}
 				if (i == 2)
+					// place moyenne sur les 3 dernières courses
 					form_3 = Float.valueOf((float) som / 3);
 			}
 			if (i == 5)
+				// place moyenne sur les 5 dernières courses
 				form_5 = Float.valueOf((float) som / 5);
 			int prem = 0;
 			int disqu = 0;
