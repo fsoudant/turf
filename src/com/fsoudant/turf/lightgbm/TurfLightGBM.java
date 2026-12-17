@@ -155,7 +155,7 @@ public class TurfLightGBM {
 				final double[] scores = booster.predictForMat(//
 						md.matrix, // matrice aplatie
 						nPartants, // nb lignes
-						TurfDatasetBuilder.getnFeatures(), // colonnes
+						DatasetBuilder.getnFeatures(), // colonnes
 						true, // row-major
 						PredictionType.C_API_PREDICT_NORMAL);
 				final double[] probas = softmax(scores);
@@ -337,7 +337,7 @@ public class TurfLightGBM {
 					final double[] scores = booster.predictForMat(md.matrix, // matrice
 							// aplatie
 							nPartants, // nb lignes
-							TurfDatasetBuilder.getnFeatures(), // 24 colonnes
+							DatasetBuilder.getnFeatures(), // 24 colonnes
 							true, // row-major
 							PredictionType.C_API_PREDICT_NORMAL);
 					// Transformer les scores en probabilités (softmax)
@@ -374,7 +374,7 @@ public class TurfLightGBM {
 			Statique.connect();
 			final java.sql.Date dateDebut = Tools.getSqlDate(2018, 1, 1); // 2018
 			final java.sql.Date dateFin = Tools.getSqlDate(2024, 12, 31);
-			final CollectionSet<Course> coursesTrain = Course.getCourses(dateDebut, dateFin, true);
+			Course.getCourses(dateDebut, dateFin, true);
 			System.out.println("Courses d'entraînement : " + Course.getNbCourses(dateDebut, dateFin, true) + " du "
 					+ Tools.dateToString(dateDebut, null) + " au " + Tools.dateToString(dateFin, null));
 			//
@@ -387,8 +387,8 @@ public class TurfLightGBM {
 			// =====================================================
 			// 2) Construire les Dataset
 			// =====================================================
-			final LGBMDataset dsTrain = TurfDatasetBuilder.buildDataset(coursesTrain, null);
-			final LGBMDataset dsValid = TurfDatasetBuilder.buildDataset(coursesValid, dsTrain);
+			final LGBMDataset dsTrain = new DatasetBuilder(dateDebut, dateFin).getDataset(null);
+			final LGBMDataset dsValid = new DatasetBuilder(coursesValid).getDataset(dsTrain);
 			// =====================================================
 			// 3) Paramètres LightGBM
 			// =====================================================
@@ -467,7 +467,7 @@ public class TurfLightGBM {
 			int nbParis1 = 0;
 			for (final Course c : coursesValid) {
 				// Prédiction
-				final MatrixData md = TurfDatasetBuilder.buildMatrix(List.of(c));
+				final MatrixData md = new DatasetBuilder(c).getMatrixData();
 				final int nPartants = c.getParticipations().size();
 				// Trouver le gagnant réel
 				int winnerIdx = -1;
@@ -481,7 +481,7 @@ public class TurfLightGBM {
 				final double[] scores = booster.predictForMat(//
 						md.matrix, // matrice aplatie
 						nPartants, // nb lignes
-						TurfDatasetBuilder.getnFeatures(), // colonnes
+						DatasetBuilder.getnFeatures(), // colonnes
 						true, // row-major
 						PredictionType.C_API_PREDICT_NORMAL);
 				final double[] probas = softmax(scores);
@@ -548,13 +548,13 @@ public class TurfLightGBM {
 					Tools.getSqlDate(2026, 12, 31), true);
 			for (final Course c : coursesTest) {
 				// Construire la matrice pour cette course seule
-				final MatrixData md = TurfDatasetBuilder.buildMatrix(List.of(c));
+				final MatrixData md = new DatasetBuilder(c).getMatrixData();
 				final int nPartants = c.getParticipations().size();
 				// Prédire les scores bruts
 				final double[] scores = booster.predictForMat(md.matrix, // matrice
 						// aplatie
 						nPartants, // nb lignes
-						TurfDatasetBuilder.getnFeatures(), // 24 colonnes
+						DatasetBuilder.getnFeatures(), // 24 colonnes
 						true, // row-major
 						PredictionType.C_API_PREDICT_NORMAL);
 				// Transformer les scores en probabilités (softmax)
