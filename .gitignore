@@ -17,3 +17,5 @@
 *.class
 /target
 /target
+target/classes/META-INF/maven/turf/turf/pom.properties
+turf_lambdarank.txt

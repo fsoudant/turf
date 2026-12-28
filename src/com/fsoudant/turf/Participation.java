@@ -1,6 +1,3 @@
-/**
- *
- */
 package com.fsoudant.turf;
 
 import java.io.IOException;
@@ -24,6 +21,8 @@ import com.ipl.tools.Tools;
  * @author francoissoudant Créé le 17 déc. 2026
  */
 public class Participation extends ObjetPersistant {
+	public static final double GAMMA_THURSTONE = 0.999;
+	public static final double MU_THURSTONE = 0.0;
 	public static final boolean penteCheval = true;
 	public static final boolean penteEntr = true;
 	public static final boolean penteJock = true;
@@ -35,6 +34,7 @@ public class Participation extends ObjetPersistant {
 	public static final boolean r2Cheval = true;
 	public static final boolean r2Entr = true;
 	public static final boolean r2Jock = true;
+	public static final double VAR_THURSTONE_INIT = 4.0;
 	private static final boolean EXP = true;
 	private final static int[] GAINS = new int[] { 45, 25, 14, 8, 5, 2, 1 };
 	private Cheval cheval;
@@ -61,6 +61,8 @@ public class Participation extends ObjetPersistant {
 	private transient Integer gainPrecedentJockey;
 	private Jockey jockey;
 	private transient Integer joursDepuisDerniere;
+	private Integer nh;
+	private transient Integer nhPrecedent;
 	private Integer numero;
 	private Integer place;
 	private transient double[] placesCheval;
@@ -69,12 +71,37 @@ public class Participation extends ObjetPersistant {
 	private transient Double probabiliteEntraineur;
 	private transient Double probabiliteJockey;
 	private Integer redKm;
+	private Double residus2H;
+	private transient Double residus2PrecedentH;
 	private transient double sa = Double.NaN;
+	private transient Double sigmaFormeH;
+	private Double specH;
+	private Double specJ;
+	private transient Double specPrecedentH;
+	private transient Double specPrecedentJ;
+	private transient Double specPrecedentT;
+	private Double specT;
 	private transient Float tauxDisqua;
 	private transient Float tauxNC;
 	private Integer temps;
+	private Double thetaH;
+	private Double thetaJ;
+	private transient Double thetaPrecedentH;
+	private transient Double thetaPrecedentJ;
+	private transient Double thetaPrecedentT;
+	private Double thetaT;
 	private TypeFer typeFer;
 	private Integer val;
+	private Double varH;
+	private Double varJ;
+	private transient Double varPrecedentH;
+	private transient Double varPrecedentJ;
+	private transient Double varPrecedentT;
+	private Double varSpecH;
+	private Double varSpecJ;
+	private transient Double varSpecPrecedentH;
+	private Double varSpecT;
+	private Double varT;
 	private Integer version;
 	private transient Integer victoire_10;
 
@@ -174,7 +201,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of cheval.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="cheval"
 	 * @author: fsoudant
 	 * @return Returns the Cheval.
@@ -225,7 +252,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Position par rapport à la corde
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="corde"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
@@ -249,7 +276,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of course.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="course"
 	 * @author: fsoudant
 	 * @return Returns the Course.
@@ -297,7 +324,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Handicap de distance
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="distance"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
@@ -332,8 +359,8 @@ public class Participation extends ObjetPersistant {
 	 * @uml.property name="entraineurElo"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
-	 * @throws IOException
 	 * @throws ApplicationException
+	 * @throws IOException
 	 */
 	public Integer getEloEntraineur() throws ApplicationException, IOException {
 		if (eloEntraineur == null && getEntraineur() != null && getCourse().isCourue()) {
@@ -351,8 +378,8 @@ public class Participation extends ObjetPersistant {
 	 * @uml.property name="jockeyElo"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
-	 * @throws IOException
 	 * @throws ApplicationException
+	 * @throws IOException
 	 */
 	public Integer getEloJockey() throws ApplicationException, IOException {
 		if (eloJockey == null && getJockey() != null && getCourse().isCourue()) {
@@ -420,7 +447,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of entraineur.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="entraineur"
 	 * @author: fsoudant
 	 * @return Returns the Entraineur.
@@ -651,7 +678,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of jockey.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="jockey"
 	 * @author: fsoudant
 	 * @return Returns the Jockey.
@@ -1010,7 +1037,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Place à l'arrivée
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="place"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
@@ -1205,7 +1232,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Handicap de poids
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="poids"
 	 * @author: fsoudant
 	 * @return Returns the Float.
@@ -1300,13 +1327,128 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of redKm.
 	 *
-	 * @Creation date: 25 d�c. 2021 22:45:25
+	 * @Creation date: 25 déc. 2021 22:45:25
 	 * @uml.property name="redKm"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
 	 */
 	public Integer getRedKm() {
 		return redKm;
+	}
+
+	/**
+	 * Getter of residus2H.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="residus2H"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getResidus2H() {
+		return residus2H;
+	}
+
+	/**
+	 * SigmaFormeH du cheval avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getSigmaFormeH() throws ApplicationException, IOException {
+		if (sigmaFormeH == null)
+			sigmaFormeH = Double.valueOf(Math.sqrt(//
+					Math.max(0.49, (getResidus2H() == null ? 0 : getResidus2H().doubleValue())//
+							/ (getCoursesTotal() == 0 || getCoursesTotal().intValue() == 0 ? 0.49
+									: getCoursesTotal().intValue()))));
+		return sigmaFormeH;
+	}
+
+	/**
+	 * Getter of specH.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="specH"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getSpecH() {
+		return specH;
+	}
+
+	/**
+	 * Getter of specJ.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="specJ"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getSpecJ() {
+		return specJ;
+	}
+
+	/**
+	 * SpecPrecedentH du cheval avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getSpecPrecedentH() throws ApplicationException, IOException {
+		if (specPrecedentH == null)
+			initStatsCheval(getCheval());
+		return specPrecedentH;
+	}
+
+	/**
+	 * Spec Thurstone du jockey avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getSpecPrecedentJ() throws ApplicationException, IOException {
+		if (specPrecedentJ == null)
+			getThetaPrecedentJ();
+		return specPrecedentJ;
+	}
+
+	/**
+	 * Spec Thurstone de l'entraîneur avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getSpecPrecedentT() throws ApplicationException, IOException {
+		if (specPrecedentT == null)
+			getThetaPrecedentT();
+		return specPrecedentT;
+	}
+
+	/**
+	 * Getter of specT.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="specT"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getSpecT() {
+		return specT;
 	}
 
 	/**
@@ -1344,7 +1486,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of temps.
 	 *
-	 * @Creation date: 25 d�c. 2021 22:45:25
+	 * @Creation date: 25 déc. 2021 22:45:25
 	 * @uml.property name="temps"
 	 * @author: fsoudant
 	 * @return Returns the Integer.
@@ -1354,9 +1496,101 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
+	 * Getter of thetaH.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="thetaH"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getThetaH() {
+		return thetaH;
+	}
+
+	/**
+	 * Getter of thetaJ.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="thetaJ"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getThetaJ() {
+		return thetaJ;
+	}
+
+	/**
+	 * ThetaPrecedentH du cheval avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getThetaPrecedentH() throws ApplicationException, IOException {
+		if (thetaPrecedentH == null)
+			initStatsCheval(getCheval());
+		return thetaPrecedentH;
+	}
+
+	/**
+	 * Theta Thurstone du jockey avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getThetaPrecedentJ() throws ApplicationException, IOException {
+		if (thetaPrecedentJ == null) {
+			final Double[] d = getThurstonePrecedent(getJockey(), "J");
+			thetaPrecedentJ = d[0];
+			specPrecedentJ = d[1];
+			varPrecedentJ = d[2];
+		}
+		return thetaPrecedentJ;
+	}
+
+	/**
+	 * Theta Thurstone de l'entraîneur avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getThetaPrecedentT() throws ApplicationException, IOException {
+		if (thetaPrecedentT == null) {
+			final Double[] d = getThurstonePrecedent(getEntraineur(), "T");
+			thetaPrecedentT = d[0];
+			specPrecedentT = d[1];
+			varPrecedentT = d[2];
+		}
+		return thetaPrecedentT;
+	}
+
+	/**
+	 * Getter of thetaT.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="thetaT"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getThetaT() {
+		return thetaT;
+	}
+
+	/**
 	 * Type de fer
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="typeFer"
 	 * @author: fsoudant
 	 * @return Returns the TypeFer.
@@ -1390,13 +1624,149 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Getter of val.
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="val"
 	 * @author: fsoudant
 	 * @return Returns the String.
 	 */
 	public Integer getVal() {
 		return val;
+	}
+
+	/**
+	 * Getter of varH.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="varH"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getVarH() {
+		return varH;
+	}
+
+	/**
+	 * Getter of varJ.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="varJ"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getVarJ() {
+		return varJ;
+	}
+
+	/**
+	 * VarPrecedentH du cheval avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getVarPrecedentH() throws ApplicationException, IOException {
+		if (varPrecedentH == null)
+			initStatsCheval(getCheval());
+		return varPrecedentH;
+	}
+
+	/**
+	 * Variance Thurstone du jockey avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getVarPrecedentJ() throws ApplicationException, IOException {
+		if (varPrecedentJ == null)
+			getThetaPrecedentJ();
+		return varPrecedentJ;
+	}
+
+	/**
+	 * Variance Thurstone de l'entraîneur avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getVarPrecedentT() throws ApplicationException, IOException {
+		if (varPrecedentT == null)
+			getThetaPrecedentT();
+		return varPrecedentT;
+	}
+
+	/**
+	 * Getter of varSpecH.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="varSpecH"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getVarSpecH() {
+		return varSpecH;
+	}
+
+	/**
+	 * Getter of varSpecJ.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="varSpecJ"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getVarSpecJ() {
+		return varSpecJ;
+	}
+
+	/**
+	 * VarSpecPrecedentH du cheval avant l'arrivée de la course
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	public Double getVarSpecPrecedentH() throws ApplicationException, IOException {
+		if (varSpecPrecedentH == null)
+			initStatsCheval(getCheval());
+		return varSpecPrecedentH;
+	}
+
+	/**
+	 * Getter of varSpecT.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="varSpecT"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getVarSpecT() {
+		return varSpecT;
+	}
+
+	/**
+	 * Getter of varT.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="varT"
+	 * @author: francoissoudant
+	 * @return Returns the Double.
+	 */
+	public Double getVarT() {
+		return varT;
 	}
 
 	public Integer getVersion() {
@@ -1442,9 +1812,39 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
+	 * Remise à zéro =null de tous les attributs Thurstone persistés.
+	 *
+	 * @Creation date: 18 déc. 2026 08:31:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @throws IOException
+	 * @throws ApplicationException
+	 */
+	public void razThurstone() throws IOException, ApplicationException {
+		if (thetaH != null || specH != null || varH != null || varSpecH != null || residus2H != null || thetaT != null
+				|| specT != null || varT != null || varSpecT != null || thetaJ != null || specJ != null || varJ != null
+				|| varSpecJ != null) {
+			lock();
+			thetaH = null;
+			specH = null;
+			varH = null;
+			varSpecH = null;
+			residus2H = null;
+			thetaT = null;
+			specT = null;
+			varT = null;
+			varSpecT = null;
+			thetaJ = null;
+			specJ = null;
+			varJ = null;
+			varSpecJ = null;
+		}
+	}
+
+	/**
 	 * Setter of cheval.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="cheval"
 	 * @author: fsoudant
 	 * @param cheval The cheval to set.
@@ -1463,7 +1863,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of corde.
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="corde"
 	 * @author: fsoudant
 	 * @param corde The corde to set.
@@ -1491,7 +1891,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of course.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="course"
 	 * @author: fsoudant
 	 * @param course The course to set.
@@ -1506,7 +1906,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of distance.
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="distance"
 	 * @author: fsoudant
 	 * @param distance The distance to set.
@@ -1521,7 +1921,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of entraineur.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="entraineur"
 	 * @author: fsoudant
 	 * @param entraineur The entraineur to set.
@@ -1536,7 +1936,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of jockey.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="jockey"
 	 * @author: fsoudant
 	 * @param jockey The jockey to set.
@@ -1551,7 +1951,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of place.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="place"
 	 * @author: fsoudant
 	 * @param place The place to set.
@@ -1566,7 +1966,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of poids.
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="poids"
 	 * @author: fsoudant
 	 * @param poids The poids to set.
@@ -1581,7 +1981,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of redKm.
 	 *
-	 * @Creation date: 25 d�c. 2021 22:45:25
+	 * @Creation date: 25 déc. 2021 22:45:25
 	 * @uml.property name="redKm"
 	 * @author: fsoudant
 	 * @param redKm The redKm to set.
@@ -1596,26 +1996,9 @@ public class Participation extends ObjetPersistant {
 	}
 
 	/**
-	 * Setter of temps.
-	 *
-	 * @Creation date: 25 d�c. 2021 22:45:25
-	 * @uml.property name="temps"
-	 * @author: fsoudant
-	 * @param temps The temps to set.
-	 * @throws ApplicationException
-	 * @throws IOException
-	 */
-	public void setTemps(final Integer temps) throws IOException, ApplicationException {
-		if (Tools.notEquals(this.temps, temps)) {
-			lock();
-			this.temps = temps;
-		}
-	}
-
-	/**
 	 * Setter of typeFer.
 	 *
-	 * @Creation date: 23 d�c. 2021 19:55:00
+	 * @Creation date: 23 déc. 2021 19:55:00
 	 * @uml.property name="typeFer"
 	 * @author: fsoudant
 	 * @param typeFer The typeFer to set.
@@ -1642,7 +2025,7 @@ public class Participation extends ObjetPersistant {
 	/**
 	 * Setter of val.
 	 *
-	 * @Creation date: 25 d�c. 2021 23:34:05
+	 * @Creation date: 25 déc. 2021 23:34:05
 	 * @uml.property name="val"
 	 * @author: fsoudant
 	 * @param val The val to set.
@@ -1810,9 +2193,60 @@ public class Participation extends ObjetPersistant {
 		return sa;
 	}
 
+	/**
+	 * Retourne les valeurs Thurstone précédentes (theta, spec, var, varSpec) du
+	 * participant (Entraîneur ou Jockey) avant l'arrivée de la course. Le
+	 * suffixe "T" ou "J" est substitué textuellement dans la requête, comme
+	 * pour le pattern elo?1 existant. La variance est réouverte de 1-gamma² et
+	 * plafonnée à VAR_THURSTONE_INIT.
+	 *
+	 * @Creation date: 18 déc. 2026 08:30:00
+	 * @uml.property name="x"
+	 * @author: francoissoudant
+	 * @return
+	 * @throws ApplicationException
+	 * @throws IOException
+	 */
+	private Double[] getThurstonePrecedent(final Participant participant, final String suffixe)
+			throws ApplicationException, IOException {
+		final StringBuilder s = new StringBuilder(//
+				"select participation.theta" + suffixe + ", participation.spec" + suffixe + ", participation.var"
+						+ suffixe + ", participation.varSpec" + suffixe//
+						+ " from participation indexed by idx_participation_?1 join course on "//
+						+ "participation.course_dateCourse =course.dateCourse AND "//
+						+ "participation.course_rc = course.rc "//
+						+ "where ?1_uid=?2 "//
+						+ "and courue=1 "//
+						+ "and course.typecourse_uid=?5 "//
+						+ "and (course.dateCourse<?3 or (course.dateCourse=?3 and course.rc<?4))"//
+						+ "order by course_dateCourse desc , course_rc desc limit 1;");
+		final CollectionSet<Key> ks = participant == null ? new CollectionSet<>()
+				: execute("com.fsoudant.turf", s.toString(), new Object[] { //
+						Tools.getClassName(participant.getClass()), // 1
+						participant.getUID(), // 2
+						Long.valueOf(getCourse().getDateCourse().getTime()), // 3
+						getCourse().getRc(), // 4
+						getCourse().getTypeCourse() == null ? null : getCourse().getTypeCourse().getUID(), // 5
+				}, -1);
+		final Double[] r = new Double[] { Double.valueOf(MU_THURSTONE), Double.valueOf(MU_THURSTONE), //
+				Double.valueOf(VAR_THURSTONE_INIT), Double.valueOf(VAR_THURSTONE_INIT) };
+		if (ks.size() > 0) {
+			if (ks.get(0).get(0) != null)
+				r[0] = Double.valueOf(((Number) ks.get(0).get(0)).doubleValue());
+			if (ks.get(0).get(1) != null)
+				r[1] = Double.valueOf(((Number) ks.get(0).get(1)).doubleValue());
+			if (ks.get(0).get(2) != null)
+				r[2] = Double.valueOf(Math.min(VAR_THURSTONE_INIT, //
+						((Number) ks.get(0).get(2)).doubleValue() + 1 - GAMMA_THURSTONE * GAMMA_THURSTONE));
+			if (ks.get(0).get(3) != null)
+				r[3] = Double.valueOf(((Number) ks.get(0).get(3)).doubleValue());
+		}
+		return r;
+	}
+
 	private void initStatsCheval(final Participant participant) throws ApplicationException, IOException {
 		final StringBuilder s = new StringBuilder(
-				"select participation.elo?1, participation.gain?1, course_dateCourse, place from participation indexed by idx_participation_?1 join course on "//
+				"select participation.elo?1, participation.gain?1, course_dateCourse, place, participation.thetaH, participation.specH, participation.varH, participation.varSpecH, participation.residus2H from participation indexed by idx_participation_?1 join course on "//
 						+ "participation.course_dateCourse =course.dateCourse AND "//
 						+ "participation.course_rc = course.rc "//
 						+ "where ?1_uid=?2 "//
@@ -1833,6 +2267,11 @@ public class Participation extends ObjetPersistant {
 		// 1 : gain (Integer)
 		// 2 : dateCourse (Long)
 		// 3 : place (Integer)
+		// 4 : thetaH (Double)
+		// 5 : specH (Double)
+		// 6 : varH (Double)
+		// 7 : varSpecH (Double)
+		// 8 : residus2H (Double)
 		if (ks.size() == 0) {
 			eloPrecedentCheval = Integer.valueOf(0);
 			gainPrecedentCheval = Integer.valueOf(0);
@@ -1844,6 +2283,11 @@ public class Participation extends ObjetPersistant {
 			victoire_10 = Integer.valueOf(-1);
 			tauxDisqua = Float.NaN;
 			tauxNC = Float.NaN;
+			thetaPrecedentH = Double.valueOf(MU_THURSTONE);
+			specPrecedentH = Double.valueOf(MU_THURSTONE);
+			varPrecedentH = Double.valueOf(VAR_THURSTONE_INIT);
+			varSpecPrecedentH = Double.valueOf(VAR_THURSTONE_INIT);
+			residus2PrecedentH = Double.valueOf(Math.sqrt(0.49));
 		} else {
 			eloPrecedentCheval = ks.get(0).get(0) == null ? Integer.valueOf(0) : (Integer) ks.get(0).get(0);
 			gainPrecedentCheval = ks.get(0).get(1) == null ? Integer.valueOf(0) : (Integer) ks.get(0).get(1);
@@ -1907,6 +2351,17 @@ public class Participation extends ObjetPersistant {
 			victoire_10 = Integer.valueOf(prem);
 			tauxDisqua = Float.valueOf((float) disqu / i);
 			tauxNC = Float.valueOf((float) nc / i);
+			thetaPrecedentH = ks.get(0).get(4) == null ? Double.valueOf(MU_THURSTONE)//
+					: Double.valueOf(((Number) ks.get(0).get(4)).doubleValue());
+			specPrecedentH = ks.get(0).get(5) == null ? Double.valueOf(MU_THURSTONE)//
+					: Double.valueOf(((Number) ks.get(0).get(5)).doubleValue());
+			varPrecedentH = ks.get(0).get(6) == null ? Double.valueOf(VAR_THURSTONE_INIT)//
+					: Double.valueOf(Math.min(VAR_THURSTONE_INIT, ((Number) ks.get(0).get(6)).doubleValue()//
+							+ 1 - GAMMA_THURSTONE * GAMMA_THURSTONE));
+			varSpecPrecedentH = ks.get(0).get(7) == null ? Double.valueOf(VAR_THURSTONE_INIT)//
+					: Double.valueOf(((Number) ks.get(0).get(7)).doubleValue());
+			residus2PrecedentH = Double
+					.valueOf(ks.get(0).get(8) == null ? Math.sqrt(0.49) : ((Number) ks.get(0).get(8)).doubleValue());
 		}
 	}
 }
